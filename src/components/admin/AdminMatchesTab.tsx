@@ -6,6 +6,7 @@ import {
   adminDeclareWinner,
   adminSetRoomCredentials,
   adminUpdateMatchStatus,
+  fetchMatchRoomSecrets,
 } from '../../lib/firestore-service';
 import { extractFriendlyError } from '../../lib/firebase';
 import { MatchStatusText } from '../UiPrimitives';
@@ -292,14 +293,25 @@ export const AdminMatchesTab: React.FC<Props> = ({
                     <td className="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
                       <button
                         type="button"
-                        onClick={() => {
+                        onClick={async () => {
                           setRoomMatch(m);
                           setRoomId('');
                           setRoomPassword('');
+                          if (m.hasRoomSecrets) {
+                            try {
+                              const sec = await fetchMatchRoomSecrets(m.id);
+                              if (sec) {
+                                setRoomId(sec.roomId);
+                                setRoomPassword(sec.roomPassword);
+                              }
+                            } catch {
+                              // Allow manual overwrite
+                            }
+                          }
                         }}
                         className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-[#2563EB]/20 hover:bg-[#2563EB]/30 text-xs text-sky-200"
                       >
-                        <KeyRound className="w-3.5 h-3.5" /> Room
+                        <KeyRound className="w-3.5 h-3.5" /> {m.hasRoomSecrets ? 'Edit ID/Pass' : 'ID / Pass'}
                       </button>
                       <button
                         type="button"

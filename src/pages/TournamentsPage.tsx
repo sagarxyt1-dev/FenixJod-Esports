@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Calendar, Clock, Search, Trophy, Users, X } from 'lucide-react';
+import { Calendar, Clock, Copy, KeyRound, Search, Trophy, Users, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Tournament, TournamentRegistration, TournamentStatus } from '../types';
+import { Tournament, TournamentRegistration, TournamentRoomSecrets, TournamentStatus } from '../types';
 import {
   fetchMyRegistrations,
   fetchTournamentRegistrations,
+  fetchTournamentRoomSecrets,
   fetchTournaments,
   registerForTournament,
 } from '../lib/firestore-service';
@@ -39,7 +40,7 @@ export const TournamentsPage: React.FC<TournamentsPageProps> = ({
   onClearInitialSelected,
   onOpenAuth,
 }) => {
-  const { firebaseUser, profile, settings, needsEmailVerification, needsOnboarding } = useAuth();
+  const { firebaseUser, profile, settings, isVerifiedAdmin, needsEmailVerification, needsOnboarding } = useAuth();
   const [tournaments, setTournaments] = useState<Tournament[]>([]);
   const [myRegIds, setMyRegIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
@@ -49,9 +50,26 @@ export const TournamentsPage: React.FC<TournamentsPageProps> = ({
   const [selected, setSelected] = useState<Tournament | null>(initialSelected ?? null);
   const [participants, setParticipants] = useState<TournamentRegistration[]>([]);
   const [loadingParticipants, setLoadingParticipants] = useState(false);
+  const [roomSecretsMap, setRoomSecretsMap] = useState<Record<string, TournamentRoomSecrets | null>>({});
+  const [loadingRoom, setLoadingRoom] = useState(false);
   const [registering, setRegistering] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+
+  const handleRevealTournamentRoom = async (t: Tournament) => {
+    setError('');
+    setNotice('');
+    setLoadingRoom(true);
+    try {
+      const sec = await fetchTournamentRoomSecrets(t.id);
+      setRoomSecretsMap((prev) => ({ ...prev, [t.id]: sec }));
+      if (!sec) setNotice('Room ID & Password have not been posted yet.');
+    } catch (err) {
+      setError(extractFriendlyError(err));
+    } finally {
+      setLoadingRoom(false);
+    }
+  };
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -368,6 +386,73 @@ export const TournamentsPage: React.FC<TournamentsPageProps> = ({
                     </div>
                   )}
                 </div>
+
+                {/* Private Room ID & Password Vault (registered players & admins only) */}
+                {(myRegIds.has(selected.id) || isVerifiedAdmin) && (
+                  <div className="space-y-2 rounded-xl bg-[#0C0C14] border border-[#38BDF8]/30 p-4">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-semibold text-[#38BDF8] inline-flex items-center gap-1.5">
+                        <KeyRound className="w-3.5 h-3.5" /> Tournament Room ID & Password
+                      </span>
+                      {!roomSecretsMap[selected.id] && (
+                        <button
+                          type="button"
+                          disabled={loadingRoom || !selected.hasRoomSecrets}
+                          onClick={() => void handleRevealTournamentRoom(selected)}
+                          className="text-xs font-medium text-white bg-[#2563EB] hover:bg-[#1D4ED8] disabled:bg-white/[0.08] disabled:text-[#9CA3B8] px-3 py-1 rounded-md transition-colors"
+                        >
+                          {!selected.hasRoomSecrets
+                            ? 'Awaiting ID & Pass'
+                            : loadingRoom
+                            ? 'Loading...'
+                            : 'View ID & Pass'}
+                        </button>
+                      )}
+                    </div>
+                    {roomSecretsMap[selected.id] && (
+                      <div className="grid grid-cols-2 gap-3 pt-2 border-t border-white/[0.08] text-xs">
+                        <div className="flex items-center justify-between gap-2">
+                          <div>
+                            <span className="text-[#9CA3B8] block">Room ID</span>
+                            <span className="font-mono font-bold text-white text-sm tabular-nums">
+                              {roomSecretsMap[selected.id]!.roomId}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              void navigator.clipboard.writeText(roomSecretsMap[selected.id]!.roomId);
+                              setNotice('Room ID copied.');
+                            }}
+                            className="text-[#38BDF8] hover:text-sky-300"
+                            aria-label="Copy Room ID"
+                          >
+                            <Copy className="w-4 h-4" />
+                          </button>
+                        </div>
+                        <div className="flex items-center justify-between gap-2">
+                          <div>
+                            <span className="text-[#9CA3B8] block">Password</span>
+                            <span className="font-mono font-bold text-white text-sm tabular-nums">
+                              {roomSecretsMap[selected.id]!.roomPassword}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              void navigator.clipboard.writeText(roomSecretsMap[selected.id]!.roomPassword);
+                              setNotice('Room password copied.');
+                            }}
+                            className="text-[#38BDF8] hover:text-sky-300"
+                            aria-label="Copy Room Password"
+                          >
+                            <Copy className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 <div className="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-white/[0.08]">
                   <button

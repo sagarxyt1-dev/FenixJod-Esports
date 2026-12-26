@@ -94,11 +94,25 @@
         "rulesText": { "type": "string", "maxLength": 2000 },
         "winnerUid": { "type": "string", "maxLength": 128 },
         "winnerUsername": { "type": "string", "maxLength": 40 },
+        "hasRoomSecrets": { "type": "boolean" },
         "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "code", "name", "description", "mapName", "weaponRule", "date", "startTime", "maxParticipants", "registeredCount", "status", "rewardTitle", "rulesText", "createdBy", "createdAt", "updatedAt"]
+    },
+    "TournamentRoomSecrets": {
+      "title": "TournamentRoomSecrets",
+      "description": "Protected tournament Room ID and password accessible strictly to registered players and admins.",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomId": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "roomPassword": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tournamentId", "roomId", "roomPassword", "updatedBy", "updatedAt"]
     },
     "TournamentRegistration": {
       "title": "TournamentRegistration",
@@ -272,6 +286,7 @@
     "/admins/{uid}": { "schema": "AdminRecord", "description": "Authorized admin roles." },
     "/tournaments/{tournamentId}": { "schema": "Tournament", "description": "Daily free-entry BGMI 1v1 TDM tournaments." },
     "/tournaments/{tournamentId}/registrations/{regUid}": { "schema": "TournamentRegistration", "description": "Registered participants per tournament." },
+    "/tournaments/{tournamentId}/secrets/{secretId}": { "schema": "TournamentRoomSecrets", "description": "Private tournament Room ID and password vault." },
     "/matches/{matchId}": { "schema": "Match", "description": "Public match pairings and scores." },
     "/matches/{matchId}/secrets/{secretId}": { "schema": "MatchRoomSecrets", "description": "Private Room ID and password vault." },
     "/matchResults/{resultId}": { "schema": "MatchResult", "description": "Official completed match records." },

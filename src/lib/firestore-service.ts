@@ -31,6 +31,7 @@ import {
   SupportTicket,
   Tournament,
   TournamentRegistration,
+  TournamentRoomSecrets,
   TournamentStatus,
   UserPrivate,
   UserPublic,
@@ -555,6 +556,69 @@ export async function adminDeleteTournament(tournament: Tournament): Promise<voi
     await writeAuditLog('DELETE_TOURNAMENT', 'tournament', tournament.id, `Deleted tournament ${tournament.name}`);
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function fetchTournamentRoomSecrets(tournamentId: string): Promise<TournamentRoomSecrets | null> {
+  const path = `tournaments/${tournamentId}/secrets/room`;
+  try {
+    const snap = await getDoc(doc(db, 'tournaments', tournamentId, 'secrets', 'room'));
+    return snap.exists() ? (snap.data() as TournamentRoomSecrets) : null;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, path);
+  }
+}
+
+export async function adminSetTournamentRoomCredentials(
+  tournament: Tournament,
+  roomId: string,
+  roomPassword: string,
+  notifyPlayers = true
+): Promise<void> {
+  const uid = auth.currentUser?.uid;
+  if (!uid) throw new Error('Admin auth required.');
+  const path = `tournaments/${tournament.id}/secrets/room`;
+  try {
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'tournaments', tournament.id, 'secrets', 'room'), {
+      tournamentId: tournament.id,
+      roomId: roomId.trim(),
+      roomPassword: roomPassword.trim(),
+      updatedBy: uid,
+      updatedAt: serverTimestamp(),
+    });
+    batch.update(doc(db, 'tournaments', tournament.id), {
+      hasRoomSecrets: true,
+      updatedAt: serverTimestamp(),
+    });
+
+    if (notifyPlayers) {
+      const regs = await fetchTournamentRegistrations(tournament.id).catch(() => []);
+      // Cap notifications per batch to stay well under Firestore's 500-op batch limit
+      regs.slice(0, 100).forEach((reg) => {
+        const nid = sanitizeSlug('ntf');
+        batch.set(doc(db, 'notifications', nid), {
+          id: nid,
+          recipientUid: reg.uid,
+          type: 'room_ready',
+          title: 'Room ID & Password Posted',
+          message: `Room details for ${tournament.name} are ready. Open the tournament or your Dashboard to view them.`,
+          tournamentId: tournament.id,
+          createdBy: uid,
+          createdAt: serverTimestamp(),
+        });
+      });
+    }
+
+    await batch.commit();
+    await writeAuditLog(
+      'SET_TOURNAMENT_ROOM',
+      'tournament',
+      tournament.id,
+      `Updated room credentials for tournament ${tournament.name}`
+    );
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
   }
 }
 

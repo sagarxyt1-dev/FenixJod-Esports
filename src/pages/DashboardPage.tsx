@@ -7,6 +7,7 @@ import {
   fetchMatchRoomSecrets,
   fetchMyRegistrations,
   fetchReadNotificationIds,
+  fetchTournamentRoomSecrets,
   fetchUserNotifications,
   markNotificationRead,
   updatePlayerBgmiName,
@@ -17,6 +18,7 @@ import {
   MatchRoomSecrets,
   MyRegistration,
   RouteKey,
+  TournamentRoomSecrets,
 } from '../types';
 import { extractFriendlyError } from '../lib/firebase';
 import { formatDateTime, LIMITS } from '../lib/validation';
@@ -47,6 +49,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onOpenAuth, onNavi
   const [readIds, setReadIds] = useState<Set<string>>(new Set());
   const [rankPosition, setRankPosition] = useState<number | null>(null);
   const [roomSecrets, setRoomSecrets] = useState<Record<string, MatchRoomSecrets | null>>({});
+  const [tournamentRooms, setTournamentRooms] = useState<Record<string, TournamentRoomSecrets | null>>({});
   const [loading, setLoading] = useState(true);
 
   const [bgmiNameDraft, setBgmiNameDraft] = useState('');
@@ -134,6 +137,17 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onOpenAuth, onNavi
       const sec = await fetchMatchRoomSecrets(matchId);
       setRoomSecrets((prev) => ({ ...prev, [matchId]: sec }));
       if (!sec) setNotice('Room credentials have not been added yet.');
+    } catch (err) {
+      setError(extractFriendlyError(err));
+    }
+  };
+
+  const handleRevealTournamentRoom = async (tournamentId: string) => {
+    setError('');
+    try {
+      const sec = await fetchTournamentRoomSecrets(tournamentId);
+      setTournamentRooms((prev) => ({ ...prev, [tournamentId]: sec }));
+      if (!sec) setNotice('Room ID & Password have not been posted for this tournament yet.');
     } catch (err) {
       setError(extractFriendlyError(err));
     }
@@ -347,19 +361,64 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onOpenAuth, onNavi
               </p>
             ) : (
               <div className="divide-y divide-white/[0.06]">
-                {myRegs.map((r) => (
-                  <div key={r.tournamentId} className="py-3 flex items-center justify-between gap-4">
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-white truncate">{r.tournamentName}</p>
-                      <p className="text-xs text-[#9CA3B8] tabular-nums">
-                        {r.mapName} · {r.date} at {r.startTime}
-                      </p>
+                {myRegs.map((r) => {
+                  const tRoom = tournamentRooms[r.tournamentId];
+                  return (
+                    <div key={r.tournamentId} className="py-3 space-y-2">
+                      <div className="flex items-center justify-between gap-4">
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-white truncate">{r.tournamentName}</p>
+                          <p className="text-xs text-[#9CA3B8] tabular-nums">
+                            {r.mapName} · {r.date} at {r.startTime}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => void handleRevealTournamentRoom(r.tournamentId)}
+                          className="inline-flex items-center gap-1 text-xs font-medium text-[#38BDF8] hover:text-sky-300 shrink-0"
+                        >
+                          <KeyRound className="w-3.5 h-3.5" /> ID / Pass
+                        </button>
+                      </div>
+                      {tRoom && (
+                        <div className="grid grid-cols-2 gap-3 rounded-lg bg-[#0C0C14] border border-[#38BDF8]/30 px-3 py-2 text-xs">
+                          <div className="flex items-center justify-between gap-2">
+                            <div>
+                              <span className="text-[#9CA3B8] block text-[10px]">Room ID</span>
+                              <span className="font-mono font-bold text-white">{tRoom.roomId}</span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                void navigator.clipboard.writeText(tRoom.roomId);
+                                setNotice('Room ID copied.');
+                              }}
+                              className="text-[#38BDF8]"
+                            >
+                              <Copy className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                          <div className="flex items-center justify-between gap-2">
+                            <div>
+                              <span className="text-[#9CA3B8] block text-[10px]">Password</span>
+                              <span className="font-mono font-bold text-white">{tRoom.roomPassword}</span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                void navigator.clipboard.writeText(tRoom.roomPassword);
+                                setNotice('Room password copied.');
+                              }}
+                              className="text-[#38BDF8]"
+                            >
+                              <Copy className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      )}
                     </div>
-                    <span className="text-xs font-medium text-emerald-300 shrink-0 capitalize">
-                      {r.status.replace('_', ' ')}
-                    </span>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

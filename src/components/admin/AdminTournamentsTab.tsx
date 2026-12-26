@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { Calendar, Plus, Trash2, Users, X } from 'lucide-react';
+import { Calendar, Copy, KeyRound, Plus, Trash2, Users, X } from 'lucide-react';
 import { Tournament, TournamentRegistration, TournamentStatus } from '../../types';
 import {
   adminCreateTournament,
   adminDeleteTournament,
+  adminSetTournamentRoomCredentials,
   adminUpdateTournament,
   fetchTournamentRegistrations,
+  fetchTournamentRoomSecrets,
 } from '../../lib/firestore-service';
 import { extractFriendlyError } from '../../lib/firebase';
 import { TournamentStatusText } from '../UiPrimitives';
@@ -39,6 +41,49 @@ export const AdminTournamentsTab: React.FC<Props> = ({
 
   const [viewingParticipants, setViewingParticipants] = useState<Tournament | null>(null);
   const [participantRows, setParticipantRows] = useState<TournamentRegistration[]>([]);
+
+  // Tournament Room ID & Password Vault modal
+  const [roomTournament, setRoomTournament] = useState<Tournament | null>(null);
+  const [roomId, setRoomId] = useState('');
+  const [roomPassword, setRoomPassword] = useState('');
+  const [notifyPlayers, setNotifyPlayers] = useState(true);
+  const [roomBusy, setRoomBusy] = useState(false);
+
+  const openRoomModal = async (t: Tournament) => {
+    setRoomTournament(t);
+    setRoomId('');
+    setRoomPassword('');
+    setNotifyPlayers(true);
+    if (t.hasRoomSecrets) {
+      try {
+        const sec = await fetchTournamentRoomSecrets(t.id);
+        if (sec) {
+          setRoomId(sec.roomId);
+          setRoomPassword(sec.roomPassword);
+        }
+      } catch {
+        // Leave inputs ready for overwrite
+      }
+    }
+  };
+
+  const handleSaveRoom = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!roomTournament) return;
+    setRoomBusy(true);
+    try {
+      await adminSetTournamentRoomCredentials(roomTournament, roomId, roomPassword, notifyPlayers);
+      onNotice(
+        `Room ID & Password saved for ${roomTournament.name}${notifyPlayers ? ' and registered players notified.' : '.'}`
+      );
+      setRoomTournament(null);
+      await onRefresh();
+    } catch (err) {
+      onError(extractFriendlyError(err));
+    } finally {
+      setRoomBusy(false);
+    }
+  };
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -289,6 +334,13 @@ export const AdminTournamentsTab: React.FC<Props> = ({
                     <td className="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
                       <button
                         type="button"
+                        onClick={() => void openRoomModal(t)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-[#2563EB]/20 hover:bg-[#2563EB]/30 text-xs text-sky-200"
+                      >
+                        <KeyRound className="w-3.5 h-3.5" /> {t.hasRoomSecrets ? 'Edit ID/Pass' : 'ID / Pass'}
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => void handleViewParticipants(t)}
                         className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-white/5 hover:bg-white/10 text-xs text-[#38BDF8]"
                       >
@@ -344,6 +396,94 @@ export const AdminTournamentsTab: React.FC<Props> = ({
               </div>
             )}
           </div>
+        </div>
+      )}
+      {/* Room ID & Password Vault Modal */}
+      {roomTournament && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+          <form onSubmit={handleSaveRoom} className="glass-panel rounded-xl p-6 max-w-md w-full space-y-4 border border-white/10">
+            <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+              <h3 className="font-display text-2xl font-bold text-white">Room ID & Password</h3>
+              <button
+                type="button"
+                onClick={() => setRoomTournament(null)}
+                className="text-[#9CA3B8] hover:text-white"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <p className="text-xs text-[#9CA3B8]">
+              Share custom room details for <span className="text-white font-semibold">{roomTournament.name}</span>.
+              Only registered players and admins can view these credentials.
+            </p>
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs text-[#C4C9D4]">Custom Room ID</label>
+                {roomId && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void navigator.clipboard.writeText(roomId);
+                      onNotice('Room ID copied.');
+                    }}
+                    className="inline-flex items-center gap-1 text-[11px] text-[#38BDF8]"
+                  >
+                    <Copy className="w-3 h-3" /> Copy
+                  </button>
+                )}
+              </div>
+              <input
+                type="text"
+                required
+                maxLength={32}
+                value={roomId}
+                onChange={(e) => setRoomId(e.target.value)}
+                placeholder="e.g. 5829140"
+                className="w-full px-3.5 py-2.5 rounded-lg bg-[#0C0C14] border border-white/10 font-mono text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+              />
+            </div>
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs text-[#C4C9D4]">Room Password</label>
+                {roomPassword && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void navigator.clipboard.writeText(roomPassword);
+                      onNotice('Room password copied.');
+                    }}
+                    className="inline-flex items-center gap-1 text-[11px] text-[#38BDF8]"
+                  >
+                    <Copy className="w-3 h-3" /> Copy
+                  </button>
+                )}
+              </div>
+              <input
+                type="text"
+                required
+                maxLength={32}
+                value={roomPassword}
+                onChange={(e) => setRoomPassword(e.target.value)}
+                placeholder="e.g. 4421"
+                className="w-full px-3.5 py-2.5 rounded-lg bg-[#0C0C14] border border-white/10 font-mono text-sm text-white focus:outline-none focus:border-[#7C3AED]"
+              />
+            </div>
+            <label className="flex items-center gap-2 text-xs text-[#C4C9D4] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={notifyPlayers}
+                onChange={(e) => setNotifyPlayers(e.target.checked)}
+              />
+              Notify all registered players immediately
+            </label>
+            <button
+              type="submit"
+              disabled={roomBusy}
+              className="w-full py-2.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-50 text-white text-sm font-semibold"
+            >
+              {roomBusy ? 'Saving...' : 'Save Room ID & Password'}
+            </button>
+          </form>
         </div>
       )}
     </div>

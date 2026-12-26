@@ -68,8 +68,17 @@ export interface Tournament {
   rulesText: string;
   winnerUid?: string;
   winnerUsername?: string;
+  hasRoomSecrets?: boolean;
   createdBy: string;
   createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface TournamentRoomSecrets {
+  tournamentId: string;
+  roomId: string;
+  roomPassword: string;
+  updatedBy: string;
   updatedAt?: unknown;
 }
 

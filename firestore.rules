@@ -151,7 +151,7 @@ service cloud.firestore {
         d.keys().hasOnly([
           'id', 'code', 'name', 'description', 'mapName', 'weaponRule',
           'date', 'startTime', 'maxParticipants', 'registeredCount', 'status',
-          'rewardTitle', 'rulesText', 'winnerUid', 'winnerUsername',
+          'rewardTitle', 'rulesText', 'winnerUid', 'winnerUsername', 'hasRoomSecrets',
           'createdBy', 'createdAt', 'updatedAt'
         ]) &&
         isValidId(d.id) &&
@@ -169,8 +169,19 @@ service cloud.firestore {
         d.rulesText is string && d.rulesText.size() <= 2000 &&
         (!('winnerUid' in d) || (d.winnerUid is string && d.winnerUid.size() <= 128)) &&
         (!('winnerUsername' in d) || (d.winnerUsername is string && d.winnerUsername.size() <= 40)) &&
+        (!('hasRoomSecrets' in d) || d.hasRoomSecrets is bool) &&
         d.createdBy is string && d.createdBy.size() <= 128 &&
         d.createdAt is timestamp &&
+        d.updatedAt is timestamp;
+    }
+
+    function isValidTournamentRoomSecrets(d) {
+      return d.keys().hasAll(['tournamentId', 'roomId', 'roomPassword', 'updatedBy', 'updatedAt']) &&
+        d.keys().hasOnly(['tournamentId', 'roomId', 'roomPassword', 'updatedBy', 'updatedAt']) &&
+        isValidId(d.tournamentId) &&
+        d.roomId is string && d.roomId.size() >= 1 && d.roomId.size() <= 32 &&
+        d.roomPassword is string && d.roomPassword.size() >= 1 && d.roomPassword.size() <= 32 &&
+        d.updatedBy is string && d.updatedBy.size() <= 128 &&
         d.updatedAt is timestamp;
     }
 
@@ -526,6 +537,23 @@ service cloud.firestore {
           incoming().tournamentId == existing().tournamentId &&
           incoming().registeredAt == existing().registeredAt;
         allow delete: if isAdmin() && isValidId(tournamentId) && isValidId(regUid);
+      }
+
+      // Protected Tournament Room ID & Password Vault (registered players & admins only)
+      match /secrets/{secretId} {
+        allow get: if isValidId(tournamentId) && isValidId(secretId) && secretId == 'room' && (
+          isAdmin() || (
+            isVerifiedEmail() &&
+            exists(/databases/$(database)/documents/tournaments/$(tournamentId)/registrations/$(request.auth.uid))
+          )
+        );
+        allow list: if false;
+        allow create, update: if isAdmin() && isValidId(tournamentId) && isValidId(secretId) && secretId == 'room' &&
+          isValidTournamentRoomSecrets(incoming()) &&
+          incoming().tournamentId == tournamentId &&
+          incoming().updatedBy == request.auth.uid &&
+          incoming().updatedAt == request.time;
+        allow delete: if isAdmin() && isValidId(tournamentId) && isValidId(secretId);
       }
     }
 
