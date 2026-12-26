@@ -151,7 +151,8 @@ export function formatDateTime(ts: unknown): string {
   return '—';
 }
 
-export function getMapImage(mapName: string): string {
-  if (mapName === 'Ruins') return '/src/assets/images/map_ruins_tdm_1798281184779.jpg';
-  return '/src/assets/images/map_warehouse_tdm_1798281188445.jpg';
+export const DEFAULT_TDM_BANNER = '/assets/aistudio/IMG_1677_994ffb01.jpeg';
+
+export function getMapImage(_mapName: string): string {
+  return DEFAULT_TDM_BANNER;
 }

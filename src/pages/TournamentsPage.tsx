@@ -272,31 +272,30 @@ export const TournamentsPage: React.FC<TournamentsPageProps> = ({
               transition={{ duration: 0.18 }}
               className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto glass-panel rounded-2xl border border-white/10"
             >
-              <div className="relative h-48 overflow-hidden">
+              <div className="relative aspect-[16/9] max-h-72 w-full overflow-hidden bg-black">
                 <SafeImage
                   src={getMapImage(selected.mapName)}
-                  alt={selected.mapName}
-                  className="w-full h-full object-cover"
+                  alt={`${selected.name} — 1v1 TDM`}
+                  className="w-full h-full object-cover object-center"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#11111D] via-[#11111D]/45 to-transparent" />
                 <button
                   type="button"
                   onClick={() => setSelected(null)}
-                  className="absolute top-4 right-4 p-2 rounded-lg bg-black/50 text-white hover:bg-black/70 transition-colors"
+                  className="absolute top-3 right-3 p-2 rounded-lg bg-black/65 text-white hover:bg-black/85 transition-colors"
                   aria-label="Close tournament details"
                 >
                   <X className="w-5 h-5" />
                 </button>
-                <div className="absolute bottom-4 left-6 right-6 space-y-1">
-                  <div className="flex items-center gap-2 text-xs text-[#C4C9D4]">
-                    <TournamentStatusText status={selected.status} />
-                    <span aria-hidden="true">·</span>
-                    <span className="font-mono">{selected.code}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>Free Entry</span>
-                  </div>
-                  <h2 className="font-display text-3xl font-bold text-white">{selected.name}</h2>
+              </div>
+              <div className="px-6 pt-5 space-y-1">
+                <div className="flex items-center gap-2 text-xs text-[#C4C9D4]">
+                  <TournamentStatusText status={selected.status} />
+                  <span aria-hidden="true">·</span>
+                  <span className="font-mono">{selected.code}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Free Entry</span>
                 </div>
+                <h2 className="font-display text-3xl font-bold text-white">{selected.name}</h2>
               </div>
 
               <div className="p-6 space-y-6">

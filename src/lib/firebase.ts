@@ -91,6 +91,10 @@ export function extractFriendlyError(error: unknown, fallback = 'Operation faile
   }
   if (msg.includes('auth/weak-password')) return 'Password must be at least 6 characters long.';
   if (msg.includes('auth/too-many-requests')) return 'Too many attempts. Please wait a minute and try again.';
+  if (msg.includes('auth/unauthorized-domain')) {
+    const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+    return `This domain (${host}) is not yet authorized in Firebase Authentication. Add "${host}" under Firebase Console → Authentication → Settings → Authorized domains.`;
+  }
   if (msg.includes('Missing or insufficient permissions')) {
     return 'Permission denied. Verify your account status and try again.';
   }
