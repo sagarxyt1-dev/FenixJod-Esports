@@ -21,6 +21,7 @@ import {
   adminDeleteUser,
   adminSetUserStatus,
   adminUpdateSupportTicket,
+  BOOTSTRAPPED_ADMIN_EMAIL,
   fetchAllAdmins,
   fetchAllSupportTickets,
   fetchAuditLogs,
@@ -61,6 +62,8 @@ export const AdminPage: React.FC = () => {
     settings,
     signInWithGoogle,
     loginWithEmail,
+    sendVerificationEmailAgain,
+    recheckEmailVerification,
     refreshSettings,
     signOut,
   } = useAuth();
@@ -163,11 +166,65 @@ export const AdminPage: React.FC = () => {
           </div>
 
           {firebaseUser && !isVerifiedAdmin && (
-            <BannerNotice
-              tone="error"
-              message={`Signed in as ${firebaseUser.email || 'unknown'}, which does not have verified administrator privileges.`}
-            />
+            firebaseUser.email?.trim().toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL && !firebaseUser.emailVerified ? (
+              <div className="space-y-3">
+                <BannerNotice
+                  tone="info"
+                  message="This admin email is recognized! Please verify your email inbox (or sign in with Google) to unlock the Admin Console."
+                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    disabled={authBusy}
+                    onClick={async () => {
+                      setAuthBusy(true);
+                      setError('');
+                      setNotice('');
+                      try {
+                        await sendVerificationEmailAgain();
+                        setNotice('Verification email sent. Check your inbox and spam folder.');
+                      } catch (err) {
+                        setError(extractFriendlyError(err));
+                      } finally {
+                        setAuthBusy(false);
+                      }
+                    }}
+                    className="py-2 px-3 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-medium text-white"
+                  >
+                    Send Verification Email
+                  </button>
+                  <button
+                    type="button"
+                    disabled={authBusy}
+                    onClick={async () => {
+                      setAuthBusy(true);
+                      setError('');
+                      setNotice('');
+                      try {
+                        const verified = await recheckEmailVerification();
+                        if (!verified) {
+                          setError('Email is not verified yet. Open the link in your inbox or use Google Sign-In.');
+                        }
+                      } catch (err) {
+                        setError(extractFriendlyError(err));
+                      } finally {
+                        setAuthBusy(false);
+                      }
+                    }}
+                    className="py-2 px-3 rounded-lg bg-[#7C3AED] hover:bg-[#6D28D9] text-xs font-semibold text-white"
+                  >
+                    Check Verification
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <BannerNotice
+                tone="error"
+                message={`Signed in as ${firebaseUser.email || 'unknown'}, which does not have verified administrator privileges.`}
+              />
+            )
           )}
+          {notice && <BannerNotice tone="success" message={notice} onDismiss={() => setNotice('')} />}
           {error && <BannerNotice tone="error" message={error} onDismiss={() => setError('')} />}
 
           <button

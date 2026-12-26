@@ -27,7 +27,10 @@ export const Navbar: React.FC<NavbarProps> = ({ activeRoute, onNavigate, onOpenA
     onNavigate(route);
   };
 
-  const hasCustomLogo = Boolean(settings.logoUrl && isSafeHttpUrl(settings.logoUrl));
+  const logoSrc =
+    settings.logoUrl && isSafeHttpUrl(settings.logoUrl)
+      ? settings.logoUrl
+      : '/src/assets/images/fenix_jod_logo_1798284664644.jpg';
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-[#07070B]/85 backdrop-blur-xl">
@@ -38,14 +41,12 @@ export const Navbar: React.FC<NavbarProps> = ({ activeRoute, onNavigate, onOpenA
           onClick={() => handleNav('home')}
           className="flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] rounded"
         >
-          {hasCustomLogo && (
-            <img
-              src={settings.logoUrl}
-              alt={settings.siteName}
-              referrerPolicy="no-referrer"
-              className="w-7 h-7 rounded object-cover"
-            />
-          )}
+          <img
+            src={logoSrc}
+            alt={settings.siteName}
+            referrerPolicy="no-referrer"
+            className="w-9 h-9 rounded-lg object-cover shrink-0"
+          />
           <span className="font-display text-2xl font-extrabold tracking-wide text-white whitespace-nowrap shrink-0">
             {settings.siteName}
           </span>

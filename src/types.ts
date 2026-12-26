@@ -231,7 +231,7 @@ export interface PublicStats {
 export const DEFAULT_SETTINGS: WebsiteSettings = {
   siteName: 'FENIX JOD',
   tagline: 'Free-entry daily BGMI 1v1 TDM competition built for verified players.',
-  logoUrl: '',
+  logoUrl: '/src/assets/images/fenix_jod_logo_1798284664644.jpg',
   announcement: 'Free daily 1v1 TDM brackets open every evening. Verified player profile required to lock a slot.',
   rulesText:
     '1. Only verified players with matching BGMI Character ID may enter.\n2. Standard M416 / TDM loadout rules apply unless a tournament specifies otherwise.\n3. No emulators, hacks, third-party scripts, or teaming.\n4. Players must join the custom room within 10 minutes of credential delivery.\n5. Disconnections or disputes require screenshot proof submitted via Support.',

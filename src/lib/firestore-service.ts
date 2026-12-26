@@ -39,10 +39,10 @@ import {
 } from '../types';
 import { generatePlayerCode, sanitizeSlug } from './validation';
 
-const BOOTSTRAPPED_ADMIN_EMAIL = 'samaksh1012@gmail.com';
+export const BOOTSTRAPPED_ADMIN_EMAIL = 'samaksh1012@gmail.com';
 
 export function isBootstrappedAdminEmail(email?: string | null, verified?: boolean): boolean {
-  return Boolean(verified && email && email.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL);
+  return Boolean(verified && email && email.trim().toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL);
 }
 
 // ==========================================

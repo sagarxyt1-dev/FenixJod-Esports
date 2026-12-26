@@ -123,10 +123,18 @@ const AppShell: React.FC = () => {
       {/* Quiet Footer */}
       <footer className="border-t border-white/[0.07] bg-[#07070B]/95">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#9CA3B8]">
-          <div className="space-y-1">
-            <p className="font-display text-lg font-bold text-white tracking-wide">
-              {settings.siteName}
-            </p>
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2.5">
+              <img
+                src={settings.logoUrl || '/src/assets/images/fenix_jod_logo_1798284664644.jpg'}
+                alt={settings.siteName}
+                referrerPolicy="no-referrer"
+                className="w-8 h-8 rounded-lg object-cover shrink-0"
+              />
+              <p className="font-display text-lg font-bold text-white tracking-wide">
+                {settings.siteName}
+              </p>
+            </div>
             <p>
               © {new Date().getFullYear()} {settings.siteName} · Free-entry BGMI 1v1 TDM platform
             </p>

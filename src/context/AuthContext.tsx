@@ -149,11 +149,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!auth.currentUser) return false;
     await reload(auth.currentUser);
     const updated = auth.currentUser;
-    setFirebaseUser(updated);
     if (updated.emailVerified) {
+      await updated.getIdToken(true);
+      setFirebaseUser(updated);
       await hydrateUser(updated);
       return true;
     }
+    setFirebaseUser(updated);
     return false;
   }, [hydrateUser]);
 
