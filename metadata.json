@@ -1,0 +1,6 @@
+{
+  "name": "VEXA Arena — BGMI 1v1 TDM Tournament Platform",
+  "description": "Free-entry competitive BGMI 1v1 TDM tournament platform with verified player accounts, daily schedules, private room credential delivery, live standings, support disputes, and an independent admin console.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

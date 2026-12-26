@@ -1,0 +1,284 @@
+{
+  "entities": {
+    "UserPublic": {
+      "title": "UserPublic",
+      "description": "Public competitive player profile and verified customer record without PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "playerCode": { "type": "string", "minLength": 4, "maxLength": 24, "pattern": "^[A-Z0-9\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 24, "pattern": "^[a-zA-Z0-9_]+$" },
+        "usernameLower": { "type": "string", "minLength": 3, "maxLength": 24, "pattern": "^[a-z0-9_]+$" },
+        "bgmiName": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "bgmiId": { "type": "string", "minLength": 6, "maxLength": 16, "pattern": "^[0-9]+$" },
+        "status": { "type": "string", "enum": ["active", "blocked"] },
+        "isVerifiedCustomer": { "type": "boolean" },
+        "tournamentsJoined": { "type": "number" },
+        "matchesPlayed": { "type": "number" },
+        "wins": { "type": "number" },
+        "losses": { "type": "number" },
+        "points": { "type": "number" },
+        "avatarSeed": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "playerCode", "username", "usernameLower", "bgmiName", "bgmiId", "status", "isVerifiedCustomer", "tournamentsJoined", "matchesPlayed", "wins", "losses", "points", "createdAt", "updatedAt"]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Isolated private account data including email and verification metadata.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "emailVerified": { "type": "boolean" },
+        "authProvider": { "type": "string", "maxLength": 40 },
+        "captchaVerifiedAt": { "type": "string", "format": "date-time" },
+        "lastLoginAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "emailVerified", "authProvider", "updatedAt"]
+    },
+    "UsernameReservation": {
+      "title": "UsernameReservation",
+      "description": "Global uniqueness reservation document for usernames.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "usernameLower": { "type": "string", "minLength": 3, "maxLength": 24, "pattern": "^[a-z0-9_]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "usernameLower", "createdAt"]
+    },
+    "BgmiIdReservation": {
+      "title": "BgmiIdReservation",
+      "description": "Global uniqueness reservation document for BGMI character IDs.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bgmiId": { "type": "string", "minLength": 6, "maxLength": 16, "pattern": "^[0-9]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "bgmiId", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Role-based access record for authorized platform administrators.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "role": { "type": "string", "enum": ["super_admin", "moderator"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt"]
+    },
+    "Tournament": {
+      "title": "Tournament",
+      "description": "Free-entry daily BGMI 1v1 TDM tournament event.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 4, "maxLength": 24, "pattern": "^[A-Z0-9\\-]+$" },
+        "name": { "type": "string", "minLength": 3, "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 600 },
+        "mapName": { "type": "string", "enum": ["Warehouse", "Ruins", "Library", "Town"] },
+        "weaponRule": { "type": "string", "maxLength": 80 },
+        "date": { "type": "string", "maxLength": 20 },
+        "startTime": { "type": "string", "maxLength": 20 },
+        "maxParticipants": { "type": "number" },
+        "registeredCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["upcoming", "registration_open", "registration_closed", "ongoing", "completed", "cancelled"] },
+        "rewardTitle": { "type": "string", "maxLength": 120 },
+        "rulesText": { "type": "string", "maxLength": 2000 },
+        "winnerUid": { "type": "string", "maxLength": 128 },
+        "winnerUsername": { "type": "string", "maxLength": 40 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "code", "name", "description", "mapName", "weaponRule", "date", "startTime", "maxParticipants", "registeredCount", "status", "rewardTitle", "rulesText", "createdBy", "createdAt", "updatedAt"]
+    },
+    "TournamentRegistration": {
+      "title": "TournamentRegistration",
+      "description": "Player registration inside a specific tournament.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tournamentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tournamentName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "username": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "bgmiName": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "bgmiId": { "type": "string", "minLength": 6, "maxLength": 16, "pattern": "^[0-9]+$" },
+        "status": { "type": "string", "enum": ["registered", "checked_in", "withdrawn", "disqualified"] },
+        "registeredAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "tournamentId", "tournamentName", "username", "bgmiName", "bgmiId", "status", "registeredAt"]
+    },
+    "Match": {
+      "title": "Match",
+      "description": "Scheduled or completed 1v1 TDM match (no room secrets stored here).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tournamentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tournamentName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "roundLabel": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "player1Uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "player1Username": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "player1BgmiId": { "type": "string", "maxLength": 16 },
+        "player2Uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "player2Username": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "player2BgmiId": { "type": "string", "maxLength": 16 },
+        "status": { "type": "string", "enum": ["scheduled", "room_ready", "live", "completed", "disputed", "cancelled"] },
+        "player1Score": { "type": "number" },
+        "player2Score": { "type": "number" },
+        "winnerUid": { "type": "string", "maxLength": 128 },
+        "winnerUsername": { "type": "string", "maxLength": 32 },
+        "pointsAwarded": { "type": "number" },
+        "scheduledTime": { "type": "string", "maxLength": 40 },
+        "hasRoomSecrets": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tournamentId", "tournamentName", "roundLabel", "player1Uid", "player1Username", "player2Uid", "player2Username", "status", "player1Score", "player2Score", "pointsAwarded", "scheduledTime", "hasRoomSecrets", "createdAt", "updatedAt"]
+    },
+    "MatchRoomSecrets": {
+      "title": "MatchRoomSecrets",
+      "description": "Protected room ID and password accessible strictly to match participants and admins.",
+      "type": "object",
+      "properties": {
+        "matchId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomId": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "roomPassword": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["matchId", "roomId", "roomPassword", "updatedBy", "updatedAt"]
+    },
+    "MatchResult": {
+      "title": "MatchResult",
+      "description": "Official finalized result log for completed 1v1 matches.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "matchId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "tournamentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "tournamentName": { "type": "string", "maxLength": 100 },
+        "winnerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "winnerUsername": { "type": "string", "maxLength": 32 },
+        "loserUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "loserUsername": { "type": "string", "maxLength": 32 },
+        "winnerScore": { "type": "number" },
+        "loserScore": { "type": "number" },
+        "pointsAwarded": { "type": "number" },
+        "declaredBy": { "type": "string", "maxLength": 128 },
+        "declaredAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "matchId", "tournamentId", "tournamentName", "winnerUid", "winnerUsername", "loserUid", "loserUsername", "winnerScore", "loserScore", "pointsAwarded", "declaredBy", "declaredAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Platform announcements and player-targeted alerts.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "type": { "type": "string", "enum": ["announcement", "registration", "match_assigned", "room_ready", "match_result", "winner", "cancellation", "account"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 2, "maxLength": 800 },
+        "tournamentId": { "type": "string", "maxLength": 128 },
+        "matchId": { "type": "string", "maxLength": 128 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "recipientUid", "type", "title", "message", "createdBy", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Support inquiries, bug reports, account help, and match disputes.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "username": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "bgmiId": { "type": "string", "maxLength": 16 },
+        "category": { "type": "string", "enum": ["general", "bug", "match_dispute", "account"] },
+        "subject": { "type": "string", "minLength": 4, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "matchId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["open", "in_review", "resolved", "closed"] },
+        "adminReply": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "username", "category", "subject", "message", "status", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable admin action and security event trail.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 160 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "targetType": { "type": "string", "maxLength": 60 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorUid", "actorEmail", "action", "targetType", "targetId", "details", "createdAt"]
+    },
+    "WebsiteSettings": {
+      "title": "WebsiteSettings",
+      "description": "Global platform configuration controlled by admins.",
+      "type": "object",
+      "properties": {
+        "siteName": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "tagline": { "type": "string", "maxLength": 160 },
+        "logoUrl": { "type": "string", "maxLength": 400 },
+        "announcement": { "type": "string", "maxLength": 320 },
+        "rulesText": { "type": "string", "maxLength": 3000 },
+        "supportUsername": { "type": "string", "maxLength": 60 },
+        "supportEmail": { "type": "string", "maxLength": 160 },
+        "registrationsEnabled": { "type": "boolean" },
+        "maintenanceMode": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["siteName", "tagline", "announcement", "rulesText", "supportUsername", "supportEmail", "registrationsEnabled", "maintenanceMode", "updatedAt", "updatedBy"]
+    },
+    "PublicStats": {
+      "title": "PublicStats",
+      "description": "Verified customer count and aggregate tournament metrics.",
+      "type": "object",
+      "properties": {
+        "verifiedCustomers": { "type": "number" },
+        "totalTournaments": { "type": "number" },
+        "totalMatches": { "type": "number" },
+        "completedMatches": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["verifiedCustomers", "totalTournaments", "totalMatches", "completedMatches", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": { "schema": "UserPublic", "description": "Public player profile and competitive standings." },
+    "/users/{uid}/private/{docId}": { "schema": "UserPrivate", "description": "Isolated PII email and verification records." },
+    "/usernames/{usernameLower}": { "schema": "UsernameReservation", "description": "Global unique username locks." },
+    "/bgmiIds/{bgmiId}": { "schema": "BgmiIdReservation", "description": "Global unique BGMI character ID locks." },
+    "/admins/{uid}": { "schema": "AdminRecord", "description": "Authorized admin roles." },
+    "/tournaments/{tournamentId}": { "schema": "Tournament", "description": "Daily free-entry BGMI 1v1 TDM tournaments." },
+    "/tournaments/{tournamentId}/registrations/{regUid}": { "schema": "TournamentRegistration", "description": "Registered participants per tournament." },
+    "/matches/{matchId}": { "schema": "Match", "description": "Public match pairings and scores." },
+    "/matches/{matchId}/secrets/{secretId}": { "schema": "MatchRoomSecrets", "description": "Private Room ID and password vault." },
+    "/matchResults/{resultId}": { "schema": "MatchResult", "description": "Official completed match records." },
+    "/notifications/{notificationId}": { "schema": "Notification", "description": "Player and global announcements." },
+    "/supportTickets/{ticketId}": { "schema": "SupportTicket", "description": "Support inquiries and match disputes." },
+    "/auditLogs/{logId}": { "schema": "AuditLog", "description": "Immutable admin security logs." },
+    "/settings/{settingId}": { "schema": "WebsiteSettings", "description": "Global platform settings." },
+    "/stats/{statId}": { "schema": "PublicStats", "description": "Verified customer and tournament counts." }
+  }
+}
