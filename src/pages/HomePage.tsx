@@ -75,13 +75,13 @@ export const HomePage: React.FC<HomePageProps> = ({
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10">
         <div className="relative rounded-2xl overflow-hidden border border-white/[0.09] min-h-[460px] lg:min-h-[520px] flex items-end">
           <SafeImage
-            src="/src/assets/images/hero_tdm_arena_1798281187870.jpg"
-            alt="BGMI 1v1 TDM Warehouse esports arena"
+            src="/src/assets/images/hero_fenix_jod_bg_1798284072386.jpg"
+            alt="FENIX JOD esports arena backdrop"
             fallbackTitle={settings.siteName}
-            className="absolute inset-0 w-full h-full object-cover"
+            className="absolute inset-0 w-full h-full object-cover object-center sm:object-[65%_center]"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#07070B] via-[#07070B]/70 to-[#07070B]/25" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#07070B]/92 via-[#07070B]/45 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#07070B]/95 via-[#07070B]/35 to-[#07070B]/15" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#07070B]/95 via-[#07070B]/55 to-transparent" />
 
           <motion.div
             initial={{ opacity: 0, y: 16 }}
